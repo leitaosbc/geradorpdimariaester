@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -592,6 +592,7 @@
     formacao: {
       nome: "Formação Continuada",
       dicas: [
+        "Faça o curso do Multiplica para ampliar o repertório prático e somar na formação do período.",
         "Bloqueie dois blocos curtos na semana só para avançar nos cursos, em vez de deixar tudo para a reta final.",
         "Escolha uma única ideia prática de cada módulo e aplique em uma aula já na semana seguinte.",
         "Guarde o comprovante ou anote o que testou para facilitar na hora de prestar contas ou conversar no ATPC."
@@ -622,7 +623,7 @@
 
   function formatarPct(num) {
     const seguro = Number.isFinite(num) ? num : 0;
-    return seguro.toLocaleString('pt-PT', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+    return seguro.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
   }
 
   function lerLimitado(id, maxPermitido) {
@@ -647,155 +648,4 @@
     document.getElementById('max-badge-gestor').textContent = `Máx: ${limites.gestor}%`;
     document.getElementById('max-badge-estudantes').textContent = `Máx: ${limites.estudantes}%`;
     document.getElementById('max-badge-formacao').textContent = `Máx: ${limites.formacao}%`;
-    document.getElementById('max-badge-metas').textContent = `Máx: ${limites.metas}%`;
-
-    document.getElementById('val-diario').max = limites.diario;
-    document.getElementById('val-gestor').max = limites.gestor;
-    document.getElementById('val-estudantes').max = limites.estudantes;
-    document.getElementById('val-formacao').max = limites.formacao;
-    document.getElementById('val-metas').max = limites.metas;
-
-    document.getElementById('card-metas').style.display = temBonus ? 'block' : 'none';
-
-    const maxTotal = limites.diario + limites.gestor + limites.estudantes + limites.formacao + limites.metas;
-    document.getElementById('total-max-texto').textContent = `Máximo possível: ${formatarPct(maxTotal)}`;
-
-    atualizarTudo();
-  }
-
-  function atualizarTudo() {
-    const dicasContainer = document.getElementById('doc-dicas-container');
-    try {
-      const limites = getLimites();
-      const temBonus = document.getElementById('bonusStatus').value === 'com';
-
-      const valores = {
-        diario: lerLimitado('val-diario', limites.diario),
-        gestor: lerLimitado('val-gestor', limites.gestor),
-        estudantes: lerLimitado('val-estudantes', limites.estudantes),
-        formacao: lerLimitado('val-formacao', limites.formacao),
-        metas: temBonus ? lerLimitado('val-metas', limites.metas) : 0
-      };
-
-      const itens = [
-        { chave: 'diario', nome: 'Diário de Classe', obtido: valores.diario, max: limites.diario },
-        { chave: 'gestor', nome: 'Avaliação do Trio Gestor', obtido: valores.gestor, max: limites.gestor },
-        { chave: 'estudantes', nome: 'Avaliação dos Estudantes', obtido: valores.estudantes, max: limites.estudantes },
-        { chave: 'formacao', nome: 'Formação Continuada', obtido: valores.formacao, max: limites.formacao }
-      ];
-
-      if (temBonus) {
-        itens.push({ chave: 'metas', nome: 'Atingimento de Metas', obtido: valores.metas, max: limites.metas });
-      }
-
-      itens.forEach(item => {
-        const falta = Math.max(0, item.max - item.obtido);
-        const gapEl = document.getElementById(`gap-${item.chave}`);
-        if (gapEl) {
-          gapEl.textContent = falta === 0 ? 'No máximo' : `Faltam ${formatarPct(falta)}`;
-        }
-      });
-
-      const totalObtido = itens.reduce((acc, i) => acc + i.obtido, 0);
-      const totalMax = itens.reduce((acc, i) => acc + i.max, 0);
-      const totalFalta = Math.max(0, totalMax - totalObtido);
-
-      document.getElementById('soma-percentual').textContent = formatarPct(totalObtido);
-
-      document.getElementById('doc-escola').textContent = document.getElementById('escola').value || 'Não informada';
-      document.getElementById('doc-professor').textContent = document.getElementById('professor').value || '___________________________________';
-      document.getElementById('doc-disciplina').textContent = document.getElementById('disciplina').value || '_________________';
-      document.getElementById('doc-bonus').textContent = temBonus
-        ? 'Com bônus (teto 100%)'
-        : 'Sem bônus (teto 100% — Trio Gestor até 40%)';
-      const periodo = document.getElementById('periodo').value || '2026';
-      document.getElementById('doc-periodo-data').textContent = `${periodo} • ${new Date().toLocaleDateString('pt-PT')}`;
-      document.getElementById('sig-professor').textContent = document.getElementById('professor').value || 'Professor(a)';
-
-      const corpo = document.getElementById('corpo-tabela');
-      corpo.innerHTML = '';
-
-      itens.forEach(item => {
-        const falta = Math.max(0, item.max - item.obtido);
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${item.nome}</td>
-          <td class="num">${formatarPct(item.obtido)}</td>
-          <td class="num">${formatarPct(item.max)}</td>
-          <td class="num">${falta === 0 ? '0,0% (no teto)' : '+' + formatarPct(falta)}</td>
-        `;
-        corpo.appendChild(tr);
-      });
-
-      document.getElementById('doc-total-obtido').textContent = formatarPct(totalObtido);
-      document.getElementById('doc-total-max').textContent = formatarPct(totalMax);
-      document.getElementById('doc-total-falta').textContent = formatarPct(totalFalta);
-
-      const comMargem = itens
-        .map(i => ({ ...i, falta: Math.max(0, i.max - i.obtido) }))
-        .filter(i => i.falta > 0)
-        .sort((a, b) => b.falta - a.falta);
-
-      let resumo = '';
-      if (comMargem.length === 0) {
-        resumo = `A soma atingiu ${formatarPct(totalObtido)} de ${formatarPct(totalMax)} possíveis. Todos os itens estão no limite máximo previsto.`;
-      } else {
-        const listaMargens = comMargem
-          .map(i => `${i.nome} (+${formatarPct(i.falta)} para chegar a ${formatarPct(i.max)})`)
-          .join('; ');
-        resumo = `O total está em ${formatarPct(totalObtido)} de ${formatarPct(totalMax)} possíveis, com margem de ${formatarPct(totalFalta)} para avançar. Onde há maior espaço para ganhar porcentagem: ${listaMargens}.`;
-      }
-      document.getElementById('doc-resumo-margem').textContent = resumo;
-
-      dicasContainer.innerHTML = '';
-      itens.forEach(item => {
-        const falta = Math.max(0, item.max - item.obtido);
-        const info = dicasPorItem[item.chave];
-        if (!info) return;
-
-        const card = document.createElement('div');
-        card.className = 'tip-card';
-
-        const pillText = falta === 0
-          ? `${formatarPct(item.obtido)} / ${formatarPct(item.max)} • No limite`
-          : `${formatarPct(item.obtido)} / ${formatarPct(item.max)} • Margem de +${formatarPct(falta)}`;
-
-        const conteudoHtml = falta === 0
-          ? `<p>${info.ok}</p>`
-          : `<ul>${info.dicas.map(d => `<li>${d}</li>`).join('')}</ul>`;
-
-        card.innerHTML = `
-          <div class="tip-title">
-            <span>${info.nome}</span>
-            <span class="delta-pill">${pillText}</span>
-          </div>
-          <div class="editable-area" contenteditable="true">${conteudoHtml}</div>
-        `;
-        dicasContainer.appendChild(card);
-      });
-    } catch (err) {
-      if (dicasContainer) {
-        dicasContainer.innerHTML = `<div class="tip-card">Erro ao gerar dicas: ${err.message}</div>`;
-      }
-    }
-  }
-
-  function zerarValores() {
-    document.getElementById('val-diario').value = 0;
-    document.getElementById('val-gestor').value = 0;
-    document.getElementById('val-estudantes').value = 0;
-    document.getElementById('val-formacao').value = 0;
-    document.getElementById('val-metas').value = 0;
-    atualizarTudo();
-  }
-
-  function gerarPDF() {
-    atualizarTudo();
-    window.print();
-  }
-
-  window.addEventListener('DOMContentLoaded', calibrarLimites);
-</script>
-
-</body>
-</html>
+    document.get
