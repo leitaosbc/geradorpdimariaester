@@ -565,11 +565,11 @@
     diario: {
       nome: "Diário de Classe",
       dicas: [
-        "Separe 15 minutos fixos toda sexta-feira para fechar chamada, aulas dadas e notas antes do fim do dia.",
-        "Deixe a aba do diário aberta durante o planejamento semanal para lançar o conteúdo logo que a aula terminar.",
-        "Peça uma conferência rápida na secretaria ou coordenação antes do fechamento de cada bimestre para não sobrar pendência."
+        "Lembre-se de que o diário tem prazo de 5 dias corridos para preenchimento — não deixe passar da janela para não virar pendência.",
+        "Gere o relatório semanal para conferência e veja o que ficou para trás, checando principalmente registro de aula dupla e frequência não lançada.",
+        "Separe um momento curto toda semana para fechar chamada, aulas dadas e notas antes do fim do dia."
       ],
-      ok: "Aqui está no teto. Manter o hábito de lançar toda semana já evita correria no fim do bimestre."
+      ok: "Aqui está no teto. Seguir o prazo de 5 dias corridos e conferir o relatório semanal (aula dupla e frequência) ajuda a manter tudo em dia."
     },
     gestor: {
       nome: "Avaliação do Trio Gestor",
@@ -674,7 +674,11 @@
         <div class="editable-area" contenteditable="true" id="area-${chave}"></div>
       `;
       dicasContainer.appendChild(card);
-      estadoCartoes[chave] = { modo: null, listaHtml: `<ul>${info.dicas.map(d => `<li>${d}</li>`).join('')}</ul>`, okHtml: `<p>${info.ok}</p>` };
+      estadoCartoes[chave] = {
+        modo: null,
+        listaHtml: `<ul>${info.dicas.map(d => `<li>${d}</li>`).join('')}</ul>`,
+        okHtml: `<p>${info.ok}</p>`
+      };
     });
   }
 
@@ -740,91 +744,3 @@
       document.getElementById(`gap-${item.chave}`).textContent =
         item.falta === 0 ? 'No máximo' : `Faltam ${formatarPct(item.falta)}`;
     });
-
-    const totalObtido = itens.reduce((acc, i) => acc + i.obtido, 0);
-    const totalMax = itens.reduce((acc, i) => acc + i.max, 0);
-    const totalFalta = Math.max(0, totalMax - totalObtido);
-
-    document.getElementById('soma-percentual').textContent = formatarPct(totalObtido);
-
-    const profRaw = document.getElementById('professor').value;
-    document.getElementById('doc-escola').textContent = document.getElementById('escola').value || 'Não informada';
-    document.getElementById('doc-professor').textContent = profRaw || '___________________________________';
-    document.getElementById('doc-disciplina').textContent = document.getElementById('disciplina').value || '_________________';
-    document.getElementById('doc-bonus').textContent = temBonus
-      ? 'Com bônus (teto 100%)'
-      : 'Sem bônus (teto 100% — Trio Gestor até 40%)';
-    const periodo = document.getElementById('periodo').value || '2026';
-    document.getElementById('doc-periodo-data').textContent = `${periodo} • ${DATA_HOJE}`;
-    document.getElementById('sig-professor').textContent = profRaw || 'Professor(a)';
-
-    ORDEM_ITENS.forEach(chave => {
-      const tr = document.getElementById(`tr-${chave}`);
-      const card = document.getElementById(`tip-${chave}`);
-      const ativo = itensAtivos.includes(chave);
-      tr.style.display = ativo ? '' : 'none';
-      card.style.display = ativo ? '' : 'none';
-    });
-
-    itens.forEach(item => {
-      document.getElementById(`td-obt-${item.chave}`).textContent = formatarPct(item.obtido);
-      document.getElementById(`td-max-${item.chave}`).textContent = formatarPct(item.max);
-      document.getElementById(`td-falta-${item.chave}`).textContent =
-        item.falta === 0 ? '0,0% (no teto)' : '+' + formatarPct(item.falta);
-
-      const pillText = item.falta === 0
-        ? `${formatarPct(item.obtido)} / ${formatarPct(item.max)} • No limite`
-        : `${formatarPct(item.obtido)} / ${formatarPct(item.max)} • Margem de +${formatarPct(item.falta)}`;
-      document.getElementById(`pill-${item.chave}`).textContent = pillText;
-
-      const novoModo = item.falta === 0 ? 'ok' : 'dicas';
-      const st = estadoCartoes[item.chave];
-      if (forcarDicas || st.modo !== novoModo) {
-        st.modo = novoModo;
-        document.getElementById(`area-${item.chave}`).innerHTML =
-          novoModo === 'ok' ? st.okHtml : st.listaHtml;
-      }
-    });
-
-    document.getElementById('doc-total-obtido').textContent = formatarPct(totalObtido);
-    document.getElementById('doc-total-max').textContent = formatarPct(totalMax);
-    document.getElementById('doc-total-falta').textContent = formatarPct(totalFalta);
-
-    const comMargem = itens
-      .filter(i => i.falta > 0)
-      .sort((a, b) => b.falta - a.falta);
-
-    let resumo = '';
-    if (comMargem.length === 0) {
-      resumo = `A soma atingiu ${formatarPct(totalObtido)} de ${formatarPct(totalMax)} possíveis. Todos os itens estão no limite máximo previsto.`;
-    } else {
-      const listaMargens = comMargem
-        .map(i => `${i.nome} (+${formatarPct(i.falta)} para chegar a ${formatarPct(i.max)})`)
-        .join('; ');
-      resumo = `O total está em ${formatarPct(totalObtido)} de ${formatarPct(totalMax)} possíveis, com margem de ${formatarPct(totalFalta)} para avançar. Onde há maior espaço para ganhar porcentagem: ${listaMargens}.`;
-    }
-    document.getElementById('doc-resumo-margem').textContent = resumo;
-  }
-
-  function zerarValores() {
-    document.getElementById('val-diario').value = 0;
-    document.getElementById('val-gestor').value = 0;
-    document.getElementById('val-estudantes').value = 0;
-    document.getElementById('val-formacao').value = 0;
-    document.getElementById('val-metas').value = 0;
-    atualizarTudo(true);
-  }
-
-  function gerarPDF() {
-    atualizarTudo(false);
-    window.print();
-  }
-
-  window.addEventListener('DOMContentLoaded', () => {
-    prepararEstruturaDocumento();
-    calibrarLimites();
-  });
-</script>
-
-</body>
-</html>
