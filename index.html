@@ -401,6 +401,11 @@
       </div>
 
       <div class="form-group">
+        <label for="diretor">Nome do(a) Diretor(a)</label>
+        <input type="text" id="diretor" placeholder="Ex: Carlos Eduardo Silva" oninput="agendarAtualizacao()">
+      </div>
+
+      <div class="form-group">
         <label for="professor">Nome do(a) Professor(a)</label>
         <input type="text" id="professor" placeholder="Ex: Maria Souza" oninput="agendarAtualizacao()">
       </div>
@@ -487,7 +492,7 @@
       </div>
 
       <div class="btn-group">
-        <button class="btn-primary" onclick="atualizarTudo(true)">Atualizar Dicas</button>
+        <button class="btn-primary" onclick="atualizarTudo()">Atualizar Dicas</button>
         <button class="btn-secondary" onclick="zerarValores()">Zerar</button>
       </div>
     </div>
@@ -511,8 +516,11 @@
           <td><strong>Componente:</strong> <span id="doc-disciplina">_________________</span></td>
         </tr>
         <tr>
-          <td><strong>Bônus:</strong> <span id="doc-bonus">Com bônus (teto 100%)</span></td>
+          <td><strong>Diretor(a):</strong> <span id="doc-diretor">___________________________________</span></td>
           <td><strong>Período / Data:</strong> <span id="doc-periodo-data"></span></td>
+        </tr>
+        <tr>
+          <td colspan="2"><strong>Bônus:</strong> <span id="doc-bonus">Com bônus (teto 100%)</span></td>
         </tr>
       </table>
 
@@ -548,7 +556,7 @@
 
       <div class="signatures">
         <div class="sig-line">
-          <strong>Direção Escolar</strong><br>
+          <strong id="sig-diretor">Diretor(a) Escolar</strong><br>
           Assinatura
         </div>
         <div class="sig-line">
@@ -610,8 +618,6 @@
     }
   };
 
-  const ORDEM_ITENS = ['diario', 'gestor', 'estudantes', 'formacao', 'metas'];
-  const estadoCartoes = {};
   let timerAtualizacao = null;
   const DATA_HOJE = new Date().toLocaleDateString('pt-BR');
 
@@ -645,46 +651,9 @@
     return val;
   }
 
-  function prepararEstruturaDocumento() {
-    const corpo = document.getElementById('corpo-tabela');
-    const dicasContainer = document.getElementById('doc-dicas-container');
-    corpo.innerHTML = '';
-    dicasContainer.innerHTML = '';
-
-    ORDEM_ITENS.forEach(chave => {
-      const info = dicasPorItem[chave];
-      const tr = document.createElement('tr');
-      tr.id = `tr-${chave}`;
-      tr.innerHTML = `
-        <td>${info.nome}</td>
-        <td class="num" id="td-obt-${chave}">0,0%</td>
-        <td class="num" id="td-max-${chave}">0,0%</td>
-        <td class="num" id="td-falta-${chave}">0,0%</td>
-      `;
-      corpo.appendChild(tr);
-
-      const card = document.createElement('div');
-      card.className = 'tip-card';
-      card.id = `tip-${chave}`;
-      card.innerHTML = `
-        <div class="tip-title">
-          <span>${info.nome}</span>
-          <span class="delta-pill" id="pill-${chave}"></span>
-        </div>
-        <div class="editable-area" contenteditable="true" id="area-${chave}"></div>
-      `;
-      dicasContainer.appendChild(card);
-      estadoCartoes[chave] = {
-        modo: null,
-        listaHtml: `<ul>${info.dicas.map(d => `<li>${d}</li>`).join('')}</ul>`,
-        okHtml: `<p>${info.ok}</p>`
-      };
-    });
-  }
-
   function agendarAtualizacao() {
     if (timerAtualizacao) clearTimeout(timerAtualizacao);
-    timerAtualizacao = setTimeout(() => atualizarTudo(false), 70);
+    timerAtualizacao = setTimeout(() => atualizarTudo(), 60);
   }
 
   function calibrarLimites() {
@@ -708,10 +677,10 @@
     const maxTotal = limites.diario + limites.gestor + limites.estudantes + limites.formacao + limites.metas;
     document.getElementById('total-max-texto').textContent = `Máximo possível: ${formatarPct(maxTotal)}`;
 
-    atualizarTudo(true);
+    atualizarTudo();
   }
 
-  function atualizarTudo(forcarDicas = false) {
+  function atualizarTudo() {
     if (timerAtualizacao) {
       clearTimeout(timerAtualizacao);
       timerAtualizacao = null;
@@ -744,3 +713,95 @@
       document.getElementById(`gap-${item.chave}`).textContent =
         item.falta === 0 ? 'No máximo' : `Faltam ${formatarPct(item.falta)}`;
     });
+
+    const totalObtido = itens.reduce((acc, i) => acc + i.obtido, 0);
+    const totalMax = itens.reduce((acc, i) => acc + i.max, 0);
+    const totalFalta = Math.max(0, totalMax - totalObtido);
+
+    document.getElementById('soma-percentual').textContent = formatarPct(totalObtido);
+
+    const diretorRaw = document.getElementById('diretor').value.trim();
+    const profRaw = document.getElementById('professor').value.trim();
+
+    document.getElementById('doc-escola').textContent = document.getElementById('escola').value || 'Não informada';
+    document.getElementById('doc-diretor').textContent = diretorRaw || '___________________________________';
+    document.getElementById('doc-professor').textContent = profRaw || '___________________________________';
+    document.getElementById('doc-disciplina').textContent = document.getElementById('disciplina').value || '_________________';
+    document.getElementById('doc-bonus').textContent = temBonus
+      ? 'Com bônus (teto 100%)'
+      : 'Sem bônus (teto 100% — Trio Gestor até 40%)';
+    const periodo = document.getElementById('periodo').value || '2026';
+    document.getElementById('doc-periodo-data').textContent = `${periodo} • ${DATA_HOJE}`;
+    document.getElementById('sig-diretor').textContent = diretorRaw || 'Diretor(a) Escolar';
+    document.getElementById('sig-professor').textContent = profRaw || 'Professor(a)';
+
+    const corpo = document.getElementById('corpo-tabela');
+    corpo.innerHTML = itens.map(item => `
+      <tr>
+        <td>${item.nome}</td>
+        <td class="num">${formatarPct(item.obtido)}</td>
+        <td class="num">${formatarPct(item.max)}</td>
+        <td class="num">${item.falta === 0 ? '0,0% (no teto)' : '+' + formatarPct(item.falta)}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('doc-total-obtido').textContent = formatarPct(totalObtido);
+    document.getElementById('doc-total-max').textContent = formatarPct(totalMax);
+    document.getElementById('doc-total-falta').textContent = formatarPct(totalFalta);
+
+    const comMargem = itens
+      .filter(i => i.falta > 0)
+      .sort((a, b) => b.falta - a.falta);
+
+    let resumo = '';
+    if (comMargem.length === 0) {
+      resumo = `A soma atingiu ${formatarPct(totalObtido)} de ${formatarPct(totalMax)} possíveis. Todos os itens estão no limite máximo previsto.`;
+    } else {
+      const listaMargens = comMargem
+        .map(i => `${i.nome} (+${formatarPct(i.falta)} para chegar a ${formatarPct(i.max)})`)
+        .join('; ');
+      resumo = `O total está em ${formatarPct(totalObtido)} de ${formatarPct(totalMax)} possíveis, com margem de ${formatarPct(totalFalta)} para avançar. Onde há maior espaço para ganhar porcentagem: ${listaMargens}.`;
+    }
+    document.getElementById('doc-resumo-margem').textContent = resumo;
+
+    const dicasContainer = document.getElementById('doc-dicas-container');
+    dicasContainer.innerHTML = itens.map(item => {
+      const info = dicasPorItem[item.chave];
+      const pillText = item.falta === 0
+        ? `${formatarPct(item.obtido)} / ${formatarPct(item.max)} • No limite`
+        : `${formatarPct(item.obtido)} / ${formatarPct(item.max)} • Margem de +${formatarPct(item.falta)}`;
+      const conteudoHtml = item.falta === 0
+        ? `<p>${info.ok}</p>`
+        : `<ul>${info.dicas.map(d => `<li>${d}</li>`).join('')}</ul>`;
+
+      return `
+        <div class="tip-card">
+          <div class="tip-title">
+            <span>${info.nome}</span>
+            <span class="delta-pill">${pillText}</span>
+          </div>
+          <div class="editable-area" contenteditable="true">${conteudoHtml}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function zerarValores() {
+    document.getElementById('val-diario').value = 0;
+    document.getElementById('val-gestor').value = 0;
+    document.getElementById('val-estudantes').value = 0;
+    document.getElementById('val-formacao').value = 0;
+    document.getElementById('val-metas').value = 0;
+    atualizarTudo();
+  }
+
+  function gerarPDF() {
+    atualizarTudo();
+    window.print();
+  }
+
+  window.addEventListener('DOMContentLoaded', calibrarLimites);
+</script>
+
+</body>
+</html>
