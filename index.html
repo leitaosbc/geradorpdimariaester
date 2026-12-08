@@ -347,8 +347,16 @@
       border-radius: 6px;
       padding: 10px 12px;
       font-size: 0.9rem;
-      white-space: pre-line;
       color: #1e293b;
+    }
+
+    .editable-area ul {
+      padding-left: 18px;
+      margin: 0;
+    }
+
+    .editable-area li {
+      margin-bottom: 4px;
     }
 
     .editable-area:focus {
@@ -502,39 +510,4 @@
         </div>
       </div>
 
-      <div class="indicator-card" id="card-metas">
-        <div class="indicator-header">
-          <span class="title">5. Atingimento de Metas</span>
-          <span class="badge-max" id="max-badge-metas">Máx: 10%</span>
-        </div>
-        <div class="indicator-input-row">
-          <input type="number" id="val-metas" min="0" max="10" step="0.5" value="5" oninput="atualizarTudo()">
-          <span>%</span>
-          <span class="gap-info" id="gap-metas">Faltam 5,0%</span>
-        </div>
-      </div>
-
-      <div class="total-box">
-        <div>
-          <div class="label">Soma das Porcentagens</div>
-          <div class="label" id="total-max-texto" style="font-weight: 400;">Máximo possível: 100,0%</div>
-        </div>
-        <div class="value" id="soma-percentual">73,0%</div>
-      </div>
-
-      <div class="btn-group">
-        <button class="btn-primary" onclick="atualizarTudo()">Atualizar Dicas</button>
-        <button class="btn-secondary" onclick="zerarValores()">Zerar</button>
-      </div>
-    </div>
-
-    <!-- Documento para Impressão / PDF -->
-    <div class="doc-panel">
-      <div class="hint-edit no-print">
-        <span>Clique em qualquer texto abaixo para ajustar antes de gerar o PDF para o professor.</span>
-      </div>
-
-      <div class="doc-header">
-        <div class="gov">Governo do Estado de São Paulo • Secretaria da Educação (SEDUC-SP)</div>
-        <h3>DEVOLUTIVA E DICAS PRÁTICAS AO DOCENTE</h3>
-      </div>
+      <div class="indicator-card" id="
