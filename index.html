@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerador de PDI Docente — SEDUC-SP (2026)</title>
+  <style>
+    :root {
+      --primary: #0f3d68;
+      --primary-light: #1d5b96;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #64748b;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --yellow: #d97706;
+      --yellow-bg: #fffbeb;
+      --green: #16a34a;
+      --green-bg: #f0fdf4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header.app-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white;
+      padding: 20px 28px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header.app-header h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    header.app-header p {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+
+    .panel h2 {
+      font-size: 1.05rem;
+      color: var(--primary);
+      border-bottom: 2px solid var(--bg);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(29, 91, 150, 0.12);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .indicator-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .indicator-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .indicator-header span.title {
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .badge-weight {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    .indicator-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .indicator-input-row input {
+      width: 100px;
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .weighted-pts {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
+    /* Farol Display */
+    .farol-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      text-align: center;
+      transition: all 0.25s ease;
+    }
+
+    .farol-box.verde {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: #14532d;
+    }
+
+    .farol-box.amarelo {
+      background: var(--yellow-bg);
+      border-color: var(--yellow);
+      color: #78350f;
+    }
+
+    .farol-box.vermelho {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: #7f1d1d;
+    }
+
+    .farol-score {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .farol-label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 4px;
+    }
+
+    .farol-desc {
+      font-size: 0.8rem;
+      margin-top: 4px;
+      opacity: 0.9;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-light);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-print {
+      background: #0d9488;
+      color: white;
+    }
+
+    .btn-print:hover {
+      background: #0f766e;
+    }
+
+    /* Documento PDI */
+    .pdi-document {
+      background: white;
+      padding: 36px 40px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+
+    .doc-header {
+      text-align: center;
+      border-bottom: 2px solid #1e293b;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+
+    .doc-header .gov {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #334155;
+    }
+
+    .doc-header h3 {
+      font-size: 1.2rem;
+      margin-top: 4px;
+      color: #0f172a;
+    }
+
+    .doc-meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      font-size: 0.88rem;
+    }
+
+    .doc-meta-table td {
+      border: 1px solid #94a3b8;
+      padding: 7px 10px;
+    }
+
+    .doc-meta-table td strong {
+      color: #0f172a;
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 22px;
+      font-size: 0.85rem;
+    }
+
+    .summary-table th, .summary-table td {
+      border: 1px solid #94a3b8;
+      padding: 7px 10px;
+      text-align: left;
+    }
+
+    .summary-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+    }
+
+    .summary-table td.num, .summary-table th.num {
+      text-align: center;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .pill-verde { background: #dcfce7; color: #166534; }
+    .pill-amarelo { background: #fef3c7; color: #92400e; }
+    .pill-vermelho { background: #fee2e2; color: #991b1b; }
+
+    .pdi-section {
+      margin-bottom: 18px;
+    }
+
+    .pdi-section h4 {
+      background: #f1f5f9;
+      border-left: 4px solid var(--primary);
+      padding: 6px 10px;
+      font-size: 0.92rem;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .editable-area {
+      border: 1px dashed #cbd5e1;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      min-height: 60px;
+      white-space: pre-line;
+      color: #1e293b;
+    }
+
+    .editable-area:focus {
+      outline: none;
+      border: 1px solid var(--primary-light);
+      background: #f8fafc;
+    }
+
+    .action-item-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      background: #ffffff;
+    }
+
+    .action-item-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--primary);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .signatures {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-top: 48px;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+
+    .sig-line {
+      border-top: 1px solid #334155;
+      padding-top: 6px;
+    }
+
+    .hint-edit {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Estilos de Impressão */
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+      }
+      header.app-header, .input-column, .no-print {
+        display: none !important;
+      }
+      .layout {
+        display: block;
+      }
+      .pdi-document {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+      }
+      .editable-area {
+        border: none;
+        padding: 4px 0;
+      }
+      .action-item-box {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header class="app-header">
+    <div>
+      <h1>Gerador Automático de PDI Docente — SEDUC-SP</h1>
+      <p>Baseado nos critérios da Portaria Conjunta SUCOR–SUPED nº 05/2026 (Ensino Regular)</p>
+    </div>
+    <button class="btn-print" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button>
+  </header>
+
+  <div class="layout">
+    <!-- Coluna de Entrada -->
+    <div class="panel input-column">
+      <h2>1. Identificação & Regra</h2>
+
+      <div class="form-group">
+        <label for="escola">Unidade Escolar</label>
+        <input type="text" id="escola" value="EE Profª Maria Ester das Neves Dutra Damásio" oninput="atualizarTudo()">
+      </div>
+
+      <div class="form-group">
+        <label for="professor">Nome do(a) Professor(a)</label>
+        <input type="text" id="professor" placeholder="Ex: João da Silva" oninput="atualizarTudo()">
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label for="disciplina">Componente Curricular</label>
+          <input type="text" id="disciplina" placeholder="Ex: Matemática" oninput="atualizarTudo()">
+        </div>
+        <div class="form-group">
+          <label for="periodo">Ciclo / Período</label>
+          <input type="text" id="periodo" value="2026 — Etapa Final" oninput="atualizarTudo()">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="regraBonus">Enquadramento na Tabela 1 (Docentes)</label>
+        <select id="regraBonus" onchange="atualizarPesosEAtualizar()">
+          <option value="com">Com Bônus (Inclui Atingimento de Metas - 10%)</option>
+          <option value="sem">Sem Bônus (Sem Metas — Trio Gestor passa a 40%)</option>
+        </select>
+      </div>
+
+      <h2 style="margin-top: 20px;">2. Índices do Professor (0 a 100)</h2>
+
+      <!-- Indicador 1 -->
+      <div class="indicator-card">
+        <div class="indicator-header">
+          <span class="title">1. Diário de Classe</span>
+          <span class="badge-weight" id="peso-diario">Peso: 40%</span>
+        </div>
+        <div class="indicator-input-row">
+          <input type="number" id="nota-diario" min="0" max="100" step="0.1" value="85" oninput="atualizarTudo()">
+          <span>pts</span>
+          <span class="weighted-pts" id="pond-diario">Contribuição: 34,00 pts</span>
+        </div>
+      </div>
+
+      <!-- Indicador 2 -->
+      <div class="indicator-card">
+        <div class="indicator-header">
+          <span class="title">2. Avaliação do Trio Gestor</span>
+          <span class="badge-weight" id="peso-gestor">Peso: 30%</span>
+        </div>
+        <div class="indicator-input-row">
+          <input type="number" id="nota-gestor" min="0" max="100" step="0.1" value="75" oninput="atualizarTudo()">
+          <span>pts</span>
+          <span class="weighted-pts" id="pond-gestor">Contribuição: 22,50 pts</span>
+        </div>
+      </div>
+
+      <!-- Indicador 3 -->
+      <div class="indicator-card">
+        <div class="indicator-header">
+          <span class="title">3. Avaliação dos Estudantes</span>
+          <span class="badge-weight" id="peso-estudantes">Peso: 10%</span>
+        </div>
+        <div class="indicator-input-row">
+          <input type="number" id="nota-estudantes" min="0" max="100" step="0.1" value="80" oninput="atualizarTudo()">
+          <span>pts</span>
+          <span class="weighted-pts" id="pond-estudantes">Contribuição: 8,00 pts</span>
+        </div>
+      </div>
+
+      <!-- Indicador 4 -->
+      <div class="indicator-card">
+        <div class="indicator-header">
+          <span class="title">4. Formação Continuada</span>
+          <span class="badge-weight" id="peso-formacao">Peso: 10%</span>
+        </div>
+        <div class="indicator-input-row">
+          <input type="number" id="nota-formacao" min="0" max="100" step="0.1" value="60" oninput="atualizarTudo()">
+          <span>pts</span>
+          <span class="weighted-pts" id="pond-formacao">Contribuição: 6,00 pts</span>
+        </div>
+      </div>
+
+      <!-- Indicador 5 -->
+      <div class="indicator-card" id="card-metas">
+        <div class="indicator-header">
+          <span class="title">5. Atingimento de Metas</span>
+          <span class="badge-weight" id="peso-metas">Peso: 10%</span>
+        </div>
+        <div class="indicator-input-row">
+          <input type="number" id="nota-metas" min="0" max="100" step="0.1" value="50" oninput="atualizarTudo()">
+          <span>pts</span>
+          <span class="weighted-pts" id="pond-metas">Contribuição: 5,00 pts</span>
+        </div>
+      </div>
+
+      <!-- Resultado do Farol -->
+      <div class="farol-box amarelo" id="farol-box">
+        <div class="farol-score" id="nota-final">75,50</div>
+        <div class="farol-label" id="farol-titulo">FAROL AMARELO</div>
+        <div class="farol-desc" id="farol-subtitulo">50,00 a 79,99 pts — Requer acompanhamento nos pontos de atenção</div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn-primary" onclick="gerarPDI()">🔄 Regerar Texto do PDI</button>
+        <button class="btn-secondary" onclick="limparCampos()">Limpar</button>
+      </div>
+    </div>
+
+    <!-- Coluna do Documento Gerado -->
+    <div class="pdi-document">
+      <div class="hint-edit no-print">
+        <span>💡 <strong>Dica:</strong> Os campos de texto abaixo são editáveis. Clique sobre qualquer parágrafo para ajustar antes de imprimir.</span>
+      </div>
+
+      <div class="doc-header">
+        <div class="gov">Governo do Estado de São Paulo • Secretaria da Educação (SEDUC-SP)</div>
+        <h3>PLANO DE DESENVOLVIMENTO INDIVIDUAL (PDI) — DOCENTE</h3>
+      </div>
+
+      <table class="doc-meta-table">
+        <tr>
+          <td colspan="2"><strong>Unidade Escolar:</strong> <span id="doc-escola">EE Profª Maria Ester das Neves Dutra Damásio</span></td>
+        </tr>
+        <tr>
+          <td style="width: 60%;"><strong>Docente:</strong> <span id="doc-professor">____________________________________</span></td>
+          <td><strong>Componente:</strong> <span id="doc-disciplina">____________________</span></td>
+        </tr>
+        <tr>
+          <td><strong>Ciclo Avaliativo:</strong> <span id="doc-periodo">2026 — Etapa Final</span></td>
+          <td><strong>Data de Emissão:</strong> <span id="doc-data"></span></td>
+        </tr>
+      </table>
+
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th>Indicador Avaliado</th>
+            <th class="num">Peso</th>
+            <th class="num">Nota (0-100)</th>
+            <th class="num">Pts Ponderados</th>
+            <th class="num">Status</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-resumo-corpo">
+          <!-- Preenchido via JS -->
+        </tbody>
+        <tfoot>
+          <tr style="background: #f8fafc; font-weight: 700;">
+            <td colspan="3">RESULTADO FINAL / CLASSIFICAÇÃO DO FAROL</td>
+            <td class="num" id="doc-nota-final">75,50</td>
+            <td class="num" id="doc-farol-badge"></td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="pdi-section">
+        <h4>1. Diagnóstico Geral e Análise dos Indicadores</h4>
+        <div class="editable-area" contenteditable="true" id="pdi-diagnostico"></div>
+      </div>
+
+      <div class="pdi-section">
+        <h4>2. Plano de Ação Formativo e Metas de Aprimoramento</h4>
+        <div id="pdi-acoes-container"></div>
+      </div>
+
+      <div class="pdi-section">
+        <h4>3. Cronograma de Acompanhamento e Devolutivas (Trio Gestor / CGP)</h4>
+        <div class="editable-area" contenteditable="true" id="pdi-acompanhamento"></div>
+      </div>
+
+      <div class="signatures">
+        <div class="sig-line">
+          <strong>Diretor(a) de Escola / Trio Gestor</strong><br>
+          Carimbo e Assinatura
+        </div>
+        <div class="sig-line">
+          <strong id="sig-professor">Docente Avaliado(a)</strong><br>
+          Ciente e de acordo
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Banco de conhecimento pedagógico alinhado às diretrizes SEDUC-SP
+  const matrizPedagogica = {
+    diario: {
+      nome: "Diário de Classe",
+      critico: {
+        objetivo: "Regularizar integralmente a escrituração escolar digital (frequência, registros de aulas e lançamentos de avaliações) dentro dos prazos estabelecidos pelo calendário oficial.",
+        acoes: "• Realizar alinhamento semanal com o CGP/Secretaria Escolar para conferência das pendências na SED.\n• Reservar tempo específico na rotina de trabalho (ATPC/ATPL) para atualização diária da chamada e registro das habilidades trabalhadas.",
+        evidencia: "100% das aulas registradas e frequências lançadas semanalmente na SED sem atrasos."
+      },
+      atencao: {
+        objetivo: "Aperfeiçoar a constância e o detalhamento pedagógico dos registros no Diário de Classe.",
+        acoes: "• Garantir que os registros de conteúdo reflitam o Currículo Paulista e as habilidades essenciais do bimestre.\n• Manter a regularidade semanal dos lançamentos avaliativos.",
+        evidencia: "Monitoramento quinzenal pela equipe gestora sem ocorrências de atraso."
+      }
+    },
+    gestor: {
+      nome: "Avaliação do Trio Gestor",
+      critico: {
+        objetivo: "Fortalecer a gestão de sala de aula, o planejamento didático e o alinhamento às diretrizes pedagógicas da unidade escolar.",
+        acoes: "• Participar de ciclo quinzenal de Observação de Sala de Aula com devolutiva formativa estruturada junto ao CGP/Direção.\n• Planejar aulas com foco em metodologias ativas, clareza de objetivos de aprendizagem e verificação constante da compreensão dos estudantes.",
+        evidencia: "Planos de aula entregues e evolução observada nas pautas de acompanhamento de sala de aula."
+      },
+      atencao: {
+        objetivo: "Consolidar estratégias de engajamento, gestão do tempo de aula e diversificação de instrumentos avaliativos.",
+        acoes: "• Realizar acompanhamento pedagógico mensal com o CGP para análise de planos de aula e estratégias de recuperação contínua.\n• Implementar combinados claros de convivência e protagonismo estudantil.",
+        evidencia: "Registros de devolutivas formativas e melhoria nos indicadores de acompanhamento."
+      }
+    },
+    estudantes: {
+      nome: "Avaliação dos Estudantes",
+      critico: {
+        objetivo: "Aprimorar a clareza didática, o vínculo pedagógico e a escuta ativa em sala de aula para elevar o engajamento discente.",
+        acoes: "• Explicitar no início de cada aula os objetivos de aprendizagem e os critérios de avaliação.\n• Adotar rotinas de feedback formativo e escuta dos estudantes ao final das sequências didáticas para ajustar abordagens.",
+        evidencia: "Elevação na percepção de clareza e apoio pedagógico na próxima rodada de avaliação discente."
+      },
+      atencao: {
+        objetivo: "Ampliar a participação ativa dos estudantes e a contextualização dos conteúdos.",
+        acoes: "• Inserir momentos de trabalho colaborativo, resolução de problemas e retomada de dúvidas antes das avaliações.",
+        evidencia: "Maior engajamento observado em sala e melhoria no índice de satisfação discente."
+      }
+    },
+    formacao: {
+      nome: "Formação Continuada",
+      critico: {
+        objetivo: "Cumprir integralmente as trilhas formativas obrigatórias da EFAPE e participar ativamente das ATPCs.",
+        acoes: "• Elaborar cronograma semanal de estudos para conclusão imediata dos cursos pendentes na plataforma AVA-EFAPE.\n• Socializar em ATPC as práticas aplicadas em sala decorrentes das formações.",
+        evidencia: "Certificados de conclusão emitidos pela EFAPE e lista de presença/participação em ATPC."
+      },
+      atencao: {
+        objetivo: "Manter a regularidade na realização das formações da rede e articular os temas estudados à prática docente.",
+        acoes: "• Acompanhar quinzenalmente o progresso nos percursos formativos da EFAPE para evitar acúmulo ao final do ciclo.",
+        evidencia: "100% dos módulos previstos concluídos dentro do prazo estipulado."
+      }
+    },
+    metas: {
+      nome: "Atingimento de Metas",
+      critico: {
+        objetivo: "Elevar a proficiência dos estudantes nas avaliações externas/internas (Prova Paulista, SARESP) e garantir o uso sistemático das plataformas digitais.",
+        acoes: "• Realizar análise de itens (matriz de referência) da Prova Paulista junto ao CGP para identificar habilidades frágeis.\n• Integrar as plataformas digitais (Tarefa SP, Redação Paulista, Khan/Matific/etc.) à rotina semanal de aula e recomposição das aprendizagens.",
+        evidencia: "Aumento do percentual de realização das tarefas digitais (>85%) e evolução nas médias da Prova Paulista."
+      },
+      atencao: {
+        objetivo: "Consolidar o engajamento nas plataformas educacionais e intensificar a recomposição das aprendizagens das habilidades em defasagem.",
+        acoes: "• Monitorar semanalmente o painel BI da escola para intervir pontualmente junto aos estudantes com baixa realização de tarefas.\n• Aplicar atividades de nivelamento focadas nos descritores críticos.",
+        evidencia: "Atingimento das metas bimestrais de engajamento digital e avanço na proficiência."
+      }
+    }
+  };
+
+  function getPesos() {
+    const regra = document.getElementById('regraBonus').value;
+    if (regra === 'com') {
+      return { diario: 0.40, gestor: 0.30, estudantes: 0.10, formacao: 0.10, metas: 0.10 };
+    } else {
+      return { diario: 0.40, gestor: 0.40, estudantes: 0.10, formacao: 0.10, metas: 0.00 };
+    }
+  }
+
+  function formatarBR(num) {
+    return num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function classificarNota(nota) {
+    if (nota < 50) return { classe: 'vermelho', texto: 'Vermelho (< 50)', pill: 'pill-vermelho' };
+    if (nota < 80) return { classe: 'amarelo', texto: 'Amarelo (50 - 79,9)', pill: 'pill-amarelo' };
+    return { classe: 'verde', texto: 'Verde (≥ 80)', pill: 'pill-verde' };
+  }
+
+  function atualizarPesosEAtualizar() {
+    const regra = document.getElementById('regraBonus').value;
+    const cardMetas = document.getElementById('card-metas');
+
+    if (regra === 'com') {
+      document.getElementById('peso-gestor').textContent = 'Peso: 30%';
+      cardMetas.style.display = 'block';
+    } else {
+      document.getElementById('peso-gestor').textContent = 'Peso: 40%';
+      cardMetas.style.display = 'none';
+    }
+    atualizarTudo();
+  }
+
+  function lerNota(id) {
+    let val = parseFloat(document.getElementById(id).value);
+    if (isNaN(val) || val < 0) val = 0;
+    if (val > 100) val = 100;
+    return val;
+  }
+
+  function atualizarTudo() {
+    const pesos = getPesos();
+    const regra = document.getElementById('regraBonus').value;
+
+    const notas = {
+      diario: lerNota('nota-diario'),
+      gestor: lerNota('nota-gestor'),
+      estudantes: lerNota('nota-estudantes'),
+      formacao: lerNota('nota-formacao'),
+      metas: regra === 'com' ? lerNota('nota-metas') : 0
+    };
+
+    const pond = {
+      diario: notas.diario * pesos.diario,
+      gestor: notas.gestor * pesos.gestor,
+      estudantes: notas.estudantes * pesos.estudantes,
+      formacao: notas.formacao * pesos.formacao,
+      metas: notas.metas * pesos.metas
+    };
+
+    // Atualiza textos laterais
+    document.getElementById('pond-diario').textContent = `Contribuição: ${formatarBR(pond.diario)} pts`;
+    document.getElementById('pond-gestor').textContent = `Contribuição: ${formatarBR(pond.gestor)} pts`;
+    document.getElementById('pond-estudantes').textContent = `Contribuição: ${formatarBR(pond.estudantes)} pts`;
+    document.getElementById('pond-formacao').textContent = `Contribuição: ${formatarBR(pond.formacao)} pts`;
+    if (regra === 'com') {
+      document.getElementById('pond-metas').textContent = `Contribuição: ${formatarBR(pond.metas)} pts`;
+    }
+
+    const total = pond.diario + pond.gestor + pond.estudantes + pond.formacao + pond.metas;
+    const farol = classificarNota(total);
+
+    // Atualiza Box do Farol
+    const farolBox = document.getElementById('farol-box');
+    farolBox.className = `farol-box ${farol.classe}`;
+    document.getElementById('nota-final').textContent = formatarBR(total);
+
+    if (farol.classe === 'vermelho') {
+      document.getElementById('farol-titulo').textContent = '🔴 FAROL VERMELHO';
+      document.getElementById('farol-subtitulo').textContent = 'Abaixo de 50,00 pts — Atenção prioritária e acompanhamento intensivo';
+    } else if (farol.classe === 'amarelo') {
+      document.getElementById('farol-titulo').textContent = '🟡 FAROL AMARELO';
+      document.getElementById('farol-subtitulo').textContent = '50,00 a 79,99 pts — Em desenvolvimento (foco nos indicadores abaixo de 80)';
+    } else {
+      document.getElementById('farol-titulo').textContent = '🟢 FAROL VERDE';
+      document.getElementById('farol-subtitulo').textContent = '80,00 pts ou mais — Desempenho satisfatório / Consolidação';
+    }
+
+    // Atualiza Cabeçalho do Documento
+    const escola = document.getElementById('escola').value || 'Não informada';
+    const prof = document.getElementById('professor').value || '____________________________________';
+    const disc = document.getElementById('disciplina').value || '____________________';
+    const periodo = document.getElementById('periodo').value || '2026';
+
+    document.getElementById('doc-escola').textContent = escola;
+    document.getElementById('doc-professor').textContent = prof;
+    document.getElementById('doc-disciplina').textContent = disc;
+    document.getElementById('doc-periodo').textContent = periodo;
+    document.getElementById('sig-professor').textContent = document.getElementById('professor').value || 'Docente Avaliado(a)';
+
+    // Atualiza Tabela Resumo
+    const tbody = document.getElementById('tabela-resumo-corpo');
+    tbody.innerHTML = '';
+
+    const itens = [
+      { chave: 'diario', nome: 'Diário de Classe', peso: pesos.diario, nota: notas.diario, pts: pond.diario },
+      { chave: 'gestor', nome: 'Avaliação do Trio Gestor', peso: pesos.gestor, nota: notas.gestor, pts: pond.gestor },
+      { chave: 'estudantes', nome: 'Avaliação dos Estudantes', peso: pesos.estudantes, nota: notas.estudantes, pts: pond.estudantes },
+      { chave: 'formacao', nome: 'Formação Continuada', peso: pesos.formacao, nota: notas.formacao, pts: pond.formacao }
+    ];
+
+    if (regra === 'com') {
+      itens.push({ chave: 'metas', nome: 'Atingimento de Metas', peso: pesos.metas, nota: notas.metas, pts: pond.metas });
+    }
+
+    itens.forEach(item => {
+      const st = classificarNota(item.nota);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${item.nome}</td>
+        <td class="num">${Math.round(item.peso * 100)}%</td>
+        <td class="num">${formatarBR(item.nota)}</td>
+        <td class="num">${formatarBR(item.pts)}</td>
+        <td class="num"><span class="status-pill ${st.pill}">${st.texto}</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById('doc-nota-final').textContent = formatarBR(total);
+    document.getElementById('doc-farol-badge').innerHTML = `<span class="status-pill ${farol.pill}">${farol.texto}</span>`;
+
+    gerarPDI(itens, total, farol);
+  }
+
+  function gerarPDI(itensParam, totalParam, farolParam) {
+    // Permite chamada direta pelo botão sem parâmetros
+    if (!itensParam) {
+      atualizarTudo();
+      return;
+    }
+
+    const nomeProf = document.getElementById('professor').value || 'o(a) docente';
+    const criticos = itensParam.filter(i => i.nota < 50).sort((a, b) => a.nota - b.nota);
+    const atencao = itensParam.filter(i => i.nota >= 50 && i.nota < 80).sort((a, b) => a.nota - b.nota);
+    const pontosFortes = itensParam.filter(i => i.nota >= 80);
+
+    // 1. Diagnóstico
+    let textoDiag = `Com base nos resultados consolidados da Avaliação de Desempenho Docente (Portaria Conjunta SUCOR–SUPED nº 05/2026), ${nomeProf} obteve a pontuação final de ${formatarBR(totalParam)} pontos, situando-se na faixa do ${farolParam.texto.toUpperCase()}.\n\n`;
+
+    if (pontosFortes.length > 0) {
+      textoDiag += `• Pontos Consolidados (≥ 80 pts): ${pontosFortes.map(p => `${p.nome} (${formatarBR(p.nota)})`).join(', ')}.\n`;
+    }
+    if (atencao.length > 0) {
+      textoDiag += `• Indicadores em Desenvolvimento (50 a 79,9 pts): ${atencao.map(a => `${a.nome} (${formatarBR(a.nota)})`).join(', ')}.\n`;
+    }
+    if (criticos.length > 0) {
+      textoDiag += `• Indicadores Prioritários / Críticos (< 50 pts): ${criticos.map(c => `${c.nome} (${formatarBR(c.nota)})`).join(', ')}.`;
+    }
+
+    document.getElementById('pdi-diagnostico').textContent = textoDiag;
+
+    // 2. Plano de Ação
+    const container = document.getElementById('pdi-acoes-container');
+    container.innerHTML = '';
+
+    const itensParaTrabalhar = [...criticos, ...atencao];
+
+    if (itensParaTrabalhar.length === 0) {
+      container.innerHTML = `
+        <div class="action-item-box">
+          <div class="action-item-title">
+            <span>Meta de Excelência e Multiplicação de Boas Práticas</span>
+            <span class="status-pill pill-verde">Todos os indicadores ≥ 80 pts</span>
+          </div>
+          <div class="editable-area" contenteditable="true"><strong>Objetivo:</strong> Manter o padrão de excelência pedagógica e administrativa alcançado e contribuir para o fortalecimento coletivo da equipe docente.<br><strong>Ações Sugeridas:</strong><br>• Compartilhar metodologias exitosas de sala de aula e estratégias de engajamento nas reuniões de ATPC.<br>• Apoiar projetos interdisciplinares e ações de recomposição/aprofundamento das aprendizagens na unidade escolar.<br><strong>Evidência de Monitoramento:</strong> Manutenção dos índices acima de 80 pontos no próximo ciclo avaliativo.</div>
+        </div>
+      `;
+    } else {
+      itensParaTrabalhar.forEach(item => {
+        const nivel = item.nota < 50 ? 'critico' : 'atencao';
+        const dados = matrizPedagogica[item.chave][nivel];
+        const badge = item.nota < 50
+          ? `<span class="status-pill pill-vermelho">Prioridade Alta (${formatarBR(item.nota)} pts)</span>`
+          : `<span class="status-pill pill-amarelo">Aprimoramento (${formatarBR(item.nota)} pts)</span>`;
+
+        const box = document.createElement('div');
+        box.className = 'action-item-box';
+        box.innerHTML = `
+          <div class="action-item-title">
+            <span>Eixo: ${dados.nome}</span>
+            ${badge}
+          </div>
+          <div class="editable-area" contenteditable="true"><strong>Objetivo:</strong> ${dados.objetivo}<br><strong>Ações Formativas e Pedagógicas:</strong><br>${dados.acoes.replace(/\n/g, '<br>')}<br><strong>Indicador / Evidência Esperada:</strong> ${dados.evidencia}</div>
+        `;
+        container.appendChild(box);
+      });
+    }
+
+    // 3. Acompanhamento
+    let textoAcomp = '';
+    if (farolParam.classe === 'vermelho') {
+      textoAcomp = `• Periodicidade: Quinzenal (reuniões de alinhamento com CGP e Direção Escolar).\n• Instrumentos: Conferência semanal da SED/BI, pautas de observação de sala de aula com feedback formativo e verificação da evolução nos cursos da EFAPE.\n• Reavaliação do PDI: Ao final do bimestre letivo vigente.`;
+    } else if (farolParam.classe === 'amarelo') {
+      textoAcomp = `• Periodicidade: Mensal (acompanhamento em horário de ATPC ou atendimento individual com CGP).\n• Instrumentos: Monitoramento mensal do painel BI (plataformas e frequência), registro de planos de aula e devolutivas pedagógicas.\n• Reavaliação do PDI: Ao término do semestre/ciclo avaliativo.`;
+    } else {
+      textoAcomp = `• Periodicidade: Bimestral (acompanhamento de rotina pela equipe gestora).\n• Instrumentos: Consolidação dos resultados nas avaliações internas/externas e registro de boas práticas pedagógicas em ATPC.`;
+    }
+    document.getElementById('pdi-acompanhamento').textContent = textoAcomp;
+  }
+
+  function limparCampos() {
+    document.getElementById('professor').value = '';
+    document.getElementById('disciplina').value = '';
+    document.getElementById('nota-diario').value = 0;
+    document.getElementById('nota-gestor').value = 0;
+    document.getElementById('nota-estudantes').value = 0;
+    document.getElementById('nota-formacao').value = 0;
+    document.getElementById('nota-metas').value = 0;
+    atualizarTudo();
+  }
+
+  // Inicialização
+  document.getElementById('doc-data').textContent = new Date().toLocaleDateString('pt-BR');
+  atualizarTudo();
+</script>
+
+</body>
+</html>
