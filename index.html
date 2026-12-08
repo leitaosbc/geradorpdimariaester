@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-PT">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -105,13 +105,6 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 0.92rem;
-      transition: border-color 0.2s;
-    }
-
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--primary-light);
-      box-shadow: 0 0 0 3px rgba(29, 91, 150, 0.12);
     }
 
     .row-2 {
@@ -204,11 +197,6 @@
       padding: 11px 16px;
       font-size: 0.9rem;
       font-weight: 600;
-      transition: background 0.2s, transform 0.1s;
-    }
-
-    button:active {
-      transform: scale(0.99);
     }
 
     .btn-primary {
@@ -217,26 +205,14 @@
       flex: 1;
     }
 
-    .btn-primary:hover {
-      background: var(--primary-light);
-    }
-
     .btn-secondary {
       background: #e2e8f0;
       color: var(--text);
     }
 
-    .btn-secondary:hover {
-      background: #cbd5e1;
-    }
-
     .btn-print {
       background: #0d9488;
       color: white;
-    }
-
-    .btn-print:hover {
-      background: #0f766e;
     }
 
     .doc-panel {
@@ -267,29 +243,16 @@
       color: #0f172a;
     }
 
-    .doc-meta-table {
+    .doc-meta-table, .summary-table {
       width: 100%;
       border-collapse: collapse;
       margin-bottom: 18px;
-      font-size: 0.88rem;
-    }
-
-    .doc-meta-table td {
-      border: 1px solid #94a3b8;
-      padding: 7px 10px;
-    }
-
-    .summary-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 20px;
       font-size: 0.85rem;
     }
 
-    .summary-table th, .summary-table td {
+    .doc-meta-table td, .summary-table th, .summary-table td {
       border: 1px solid #94a3b8;
       padding: 7px 10px;
-      text-align: left;
     }
 
     .summary-table th {
@@ -359,12 +322,6 @@
       margin-bottom: 4px;
     }
 
-    .editable-area:focus {
-      outline: none;
-      border: 1px solid var(--primary-light);
-      background: #f8fafc;
-    }
-
     .hint-edit {
       font-size: 0.78rem;
       color: var(--muted);
@@ -423,11 +380,10 @@
       <h1>Devolutiva e Dicas Práticas ao Docente — SEDUC-SP</h1>
       <p>Preenchimento limitado ao máximo de cada item, cálculo de margem e dicas diretas para impressão em PDF</p>
     </div>
-    <button class="btn-print" onclick="gerarPDF()">📄 Gerar / Imprimir PDF</button>
+    <button class="btn-print" onclick="gerarPDF()">Gerar / Imprimir PDF</button>
   </header>
 
   <div class="layout">
-    <!-- Coluna de Entrada -->
     <div class="panel input-column">
       <h2>1. Calibragem e Dados</h2>
 
@@ -510,4 +466,336 @@
         </div>
       </div>
 
-      <div class="indicator-card" id="
+      <div class="indicator-card" id="card-metas">
+        <div class="indicator-header">
+          <span class="title">5. Atingimento de Metas</span>
+          <span class="badge-max" id="max-badge-metas">Máx: 10%</span>
+        </div>
+        <div class="indicator-input-row">
+          <input type="number" id="val-metas" min="0" max="10" step="0.5" value="5" oninput="atualizarTudo()">
+          <span>%</span>
+          <span class="gap-info" id="gap-metas">Faltam 5,0%</span>
+        </div>
+      </div>
+
+      <div class="total-box">
+        <div>
+          <div class="label">Soma das Porcentagens</div>
+          <div class="label" id="total-max-texto" style="font-weight: 400;">Máximo possível: 100,0%</div>
+        </div>
+        <div class="value" id="soma-percentual">73,0%</div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn-primary" onclick="atualizarTudo()">Atualizar Dicas</button>
+        <button class="btn-secondary" onclick="zerarValores()">Zerar</button>
+      </div>
+    </div>
+
+    <div class="doc-panel">
+      <div class="hint-edit no-print">
+        <span>Clique em qualquer texto abaixo para ajustar antes de gerar o PDF para o professor.</span>
+      </div>
+
+      <div class="doc-header">
+        <div class="gov">Governo do Estado de São Paulo • Secretaria da Educação (SEDUC-SP)</div>
+        <h3>DEVOLUTIVA E DICAS PRÁTICAS AO DOCENTE</h3>
+      </div>
+
+      <table class="doc-meta-table">
+        <tr>
+          <td colspan="2"><strong>Escola:</strong> <span id="doc-escola">EE Profª Maria Ester das Neves Dutra Damásio</span></td>
+        </tr>
+        <tr>
+          <td style="width: 58%;"><strong>Professor(a):</strong> <span id="doc-professor">___________________________________</span></td>
+          <td><strong>Componente:</strong> <span id="doc-disciplina">_________________</span></td>
+        </tr>
+        <tr>
+          <td><strong>Bônus:</strong> <span id="doc-bonus">Com bônus (teto 100%)</span></td>
+          <td><strong>Período / Data:</strong> <span id="doc-periodo-data"></span></td>
+        </tr>
+      </table>
+
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th>Item Avaliado</th>
+            <th class="num">Obtido</th>
+            <th class="num">Máximo</th>
+            <th class="num">Margem para o Máximo</th>
+          </tr>
+        </thead>
+        <tbody id="corpo-tabela"></tbody>
+        <tfoot>
+          <tr style="background: #f8fafc; font-weight: 700;">
+            <td>TOTAL</td>
+            <td class="num" id="doc-total-obtido">73,0%</td>
+            <td class="num" id="doc-total-max">100,0%</td>
+            <td class="num" id="doc-total-falta">27,0%</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="section-block">
+        <h4>Resumo da Margem de Melhora</h4>
+        <div class="editable-area" contenteditable="true" id="doc-resumo-margem">A gerar resumo...</div>
+      </div>
+
+      <div class="section-block">
+        <h4>Dicas Práticas por Item</h4>
+        <div id="doc-dicas-container">A gerar dicas...</div>
+      </div>
+
+      <div class="signatures">
+        <div class="sig-line">
+          <strong>Direção Escolar</strong><br>
+          Assinatura
+        </div>
+        <div class="sig-line">
+          <strong id="sig-professor">Professor(a)</strong><br>
+          Ciente
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const dicasPorItem = {
+    diario: {
+      nome: "Diário de Classe",
+      dicas: [
+        "Separe 15 minutos fixos toda sexta-feira para fechar chamada, aulas dadas e notas antes do fim do dia.",
+        "Deixe a aba do diário aberta durante o planejamento semanal para lançar o conteúdo logo que a aula terminar.",
+        "Peça uma conferência rápida na secretaria ou coordenação antes do fechamento de cada bimestre para não sobrar pendência."
+      ],
+      ok: "Aqui está no teto. Manter o hábito de lançar toda semana já evita correria no fim do bimestre."
+    },
+    gestor: {
+      nome: "Avaliação do Trio Gestor",
+      dicas: [
+        "Combine com a gestão pontos curtos e objetivos para observar na aula, sem tentar mudar tudo de uma vez.",
+        "Abra a aula deixando claro o que a turma vai fazer e feche nos últimos 5 minutos checando o que ficou.",
+        "Use a conversa pós-aula como troca prática: leve o que travou na turma e teste um ajuste na semana seguinte."
+      ],
+      ok: "Aqui está no teto. Vale manter o alinhamento de combinados e testar ajustes pontuais quando alguma turma pedir."
+    },
+    estudantes: {
+      nome: "Avaliação dos Estudantes",
+      dicas: [
+        "Faça uma checagem rápida com a turma no meio da aula ('quem travou até aqui?') antes de passar adiante.",
+        "Dê exemplos simples e próximos do dia a dia antes de exigir o exercício completo.",
+        "Pergunte de vez em quando o que ajudou mais a entender o assunto e repita o que funcionou."
+      ],
+      ok: "Aqui está no teto. Continuar ouvindo as dúvidas da turma no dia a dia ajuda a manter esse retorno alto."
+    },
+    formacao: {
+      nome: "Formação Continuada",
+      dicas: [
+        "Bloqueie dois blocos curtos na semana só para avançar nos cursos, em vez de deixar tudo para a reta final.",
+        "Escolha uma única ideia prática de cada módulo e aplique em uma aula já na semana seguinte.",
+        "Guarde o comprovante ou anote o que testou para facilitar na hora de prestar contas ou conversar no ATPC."
+      ],
+      ok: "Aqui está no teto. Seguir no ritmo regular evita acúmulo e facilita levar ideias práticas para a sala."
+    },
+    metas: {
+      nome: "Atingimento de Metas",
+      dicas: [
+        "Olhe os resultados das avaliações e escolha os 2 ou 3 tópicos com mais erro para puxar na revisão.",
+        "Reserve um tempo guiado em sala para começar as tarefas das plataformas com os alunos, evitando que fiquem zeradas.",
+        "Acompanhe toda semana quem não entrou na plataforma e faça um lembrete direto na turma."
+      ],
+      ok: "Aqui está no teto. Manter o olho nos dados das provas e na adesão às plataformas sustenta o resultado."
+    }
+  };
+
+  function getLimites() {
+    const temBonus = document.getElementById('bonusStatus').value === 'com';
+    return {
+      diario: 40,
+      gestor: temBonus ? 30 : 40,
+      estudantes: 10,
+      formacao: 10,
+      metas: temBonus ? 10 : 0
+    };
+  }
+
+  function formatarPct(num) {
+    const seguro = Number.isFinite(num) ? num : 0;
+    return seguro.toLocaleString('pt-PT', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+  }
+
+  function lerLimitado(id, maxPermitido) {
+    const el = document.getElementById(id);
+    if (!el) return 0;
+    const raw = String(el.value || '').replace(',', '.').trim();
+    if (raw === '') return 0;
+    let val = parseFloat(raw);
+    if (isNaN(val) || val < 0) val = 0;
+    if (val > maxPermitido) {
+      val = maxPermitido;
+      el.value = String(maxPermitido);
+    }
+    return val;
+  }
+
+  function calibrarLimites() {
+    const limites = getLimites();
+    const temBonus = document.getElementById('bonusStatus').value === 'com';
+
+    document.getElementById('max-badge-diario').textContent = `Máx: ${limites.diario}%`;
+    document.getElementById('max-badge-gestor').textContent = `Máx: ${limites.gestor}%`;
+    document.getElementById('max-badge-estudantes').textContent = `Máx: ${limites.estudantes}%`;
+    document.getElementById('max-badge-formacao').textContent = `Máx: ${limites.formacao}%`;
+    document.getElementById('max-badge-metas').textContent = `Máx: ${limites.metas}%`;
+
+    document.getElementById('val-diario').max = limites.diario;
+    document.getElementById('val-gestor').max = limites.gestor;
+    document.getElementById('val-estudantes').max = limites.estudantes;
+    document.getElementById('val-formacao').max = limites.formacao;
+    document.getElementById('val-metas').max = limites.metas;
+
+    document.getElementById('card-metas').style.display = temBonus ? 'block' : 'none';
+
+    const maxTotal = limites.diario + limites.gestor + limites.estudantes + limites.formacao + limites.metas;
+    document.getElementById('total-max-texto').textContent = `Máximo possível: ${formatarPct(maxTotal)}`;
+
+    atualizarTudo();
+  }
+
+  function atualizarTudo() {
+    const dicasContainer = document.getElementById('doc-dicas-container');
+    try {
+      const limites = getLimites();
+      const temBonus = document.getElementById('bonusStatus').value === 'com';
+
+      const valores = {
+        diario: lerLimitado('val-diario', limites.diario),
+        gestor: lerLimitado('val-gestor', limites.gestor),
+        estudantes: lerLimitado('val-estudantes', limites.estudantes),
+        formacao: lerLimitado('val-formacao', limites.formacao),
+        metas: temBonus ? lerLimitado('val-metas', limites.metas) : 0
+      };
+
+      const itens = [
+        { chave: 'diario', nome: 'Diário de Classe', obtido: valores.diario, max: limites.diario },
+        { chave: 'gestor', nome: 'Avaliação do Trio Gestor', obtido: valores.gestor, max: limites.gestor },
+        { chave: 'estudantes', nome: 'Avaliação dos Estudantes', obtido: valores.estudantes, max: limites.estudantes },
+        { chave: 'formacao', nome: 'Formação Continuada', obtido: valores.formacao, max: limites.formacao }
+      ];
+
+      if (temBonus) {
+        itens.push({ chave: 'metas', nome: 'Atingimento de Metas', obtido: valores.metas, max: limites.metas });
+      }
+
+      itens.forEach(item => {
+        const falta = Math.max(0, item.max - item.obtido);
+        const gapEl = document.getElementById(`gap-${item.chave}`);
+        if (gapEl) {
+          gapEl.textContent = falta === 0 ? 'No máximo' : `Faltam ${formatarPct(falta)}`;
+        }
+      });
+
+      const totalObtido = itens.reduce((acc, i) => acc + i.obtido, 0);
+      const totalMax = itens.reduce((acc, i) => acc + i.max, 0);
+      const totalFalta = Math.max(0, totalMax - totalObtido);
+
+      document.getElementById('soma-percentual').textContent = formatarPct(totalObtido);
+
+      document.getElementById('doc-escola').textContent = document.getElementById('escola').value || 'Não informada';
+      document.getElementById('doc-professor').textContent = document.getElementById('professor').value || '___________________________________';
+      document.getElementById('doc-disciplina').textContent = document.getElementById('disciplina').value || '_________________';
+      document.getElementById('doc-bonus').textContent = temBonus
+        ? 'Com bônus (teto 100%)'
+        : 'Sem bônus (teto 100% — Trio Gestor até 40%)';
+      const periodo = document.getElementById('periodo').value || '2026';
+      document.getElementById('doc-periodo-data').textContent = `${periodo} • ${new Date().toLocaleDateString('pt-PT')}`;
+      document.getElementById('sig-professor').textContent = document.getElementById('professor').value || 'Professor(a)';
+
+      const corpo = document.getElementById('corpo-tabela');
+      corpo.innerHTML = '';
+
+      itens.forEach(item => {
+        const falta = Math.max(0, item.max - item.obtido);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${item.nome}</td>
+          <td class="num">${formatarPct(item.obtido)}</td>
+          <td class="num">${formatarPct(item.max)}</td>
+          <td class="num">${falta === 0 ? '0,0% (no teto)' : '+' + formatarPct(falta)}</td>
+        `;
+        corpo.appendChild(tr);
+      });
+
+      document.getElementById('doc-total-obtido').textContent = formatarPct(totalObtido);
+      document.getElementById('doc-total-max').textContent = formatarPct(totalMax);
+      document.getElementById('doc-total-falta').textContent = formatarPct(totalFalta);
+
+      const comMargem = itens
+        .map(i => ({ ...i, falta: Math.max(0, i.max - i.obtido) }))
+        .filter(i => i.falta > 0)
+        .sort((a, b) => b.falta - a.falta);
+
+      let resumo = '';
+      if (comMargem.length === 0) {
+        resumo = `A soma atingiu ${formatarPct(totalObtido)} de ${formatarPct(totalMax)} possíveis. Todos os itens estão no limite máximo previsto.`;
+      } else {
+        const listaMargens = comMargem
+          .map(i => `${i.nome} (+${formatarPct(i.falta)} para chegar a ${formatarPct(i.max)})`)
+          .join('; ');
+        resumo = `O total está em ${formatarPct(totalObtido)} de ${formatarPct(totalMax)} possíveis, com margem de ${formatarPct(totalFalta)} para avançar. Onde há maior espaço para ganhar porcentagem: ${listaMargens}.`;
+      }
+      document.getElementById('doc-resumo-margem').textContent = resumo;
+
+      dicasContainer.innerHTML = '';
+      itens.forEach(item => {
+        const falta = Math.max(0, item.max - item.obtido);
+        const info = dicasPorItem[item.chave];
+        if (!info) return;
+
+        const card = document.createElement('div');
+        card.className = 'tip-card';
+
+        const pillText = falta === 0
+          ? `${formatarPct(item.obtido)} / ${formatarPct(item.max)} • No limite`
+          : `${formatarPct(item.obtido)} / ${formatarPct(item.max)} • Margem de +${formatarPct(falta)}`;
+
+        const conteudoHtml = falta === 0
+          ? `<p>${info.ok}</p>`
+          : `<ul>${info.dicas.map(d => `<li>${d}</li>`).join('')}</ul>`;
+
+        card.innerHTML = `
+          <div class="tip-title">
+            <span>${info.nome}</span>
+            <span class="delta-pill">${pillText}</span>
+          </div>
+          <div class="editable-area" contenteditable="true">${conteudoHtml}</div>
+        `;
+        dicasContainer.appendChild(card);
+      });
+    } catch (err) {
+      if (dicasContainer) {
+        dicasContainer.innerHTML = `<div class="tip-card">Erro ao gerar dicas: ${err.message}</div>`;
+      }
+    }
+  }
+
+  function zerarValores() {
+    document.getElementById('val-diario').value = 0;
+    document.getElementById('val-gestor').value = 0;
+    document.getElementById('val-estudantes').value = 0;
+    document.getElementById('val-formacao').value = 0;
+    document.getElementById('val-metas').value = 0;
+    atualizarTudo();
+  }
+
+  function gerarPDF() {
+    atualizarTudo();
+    window.print();
+  }
+
+  window.addEventListener('DOMContentLoaded', calibrarLimites);
+</script>
+
+</body>
+</html>
