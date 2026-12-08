@@ -397,22 +397,22 @@
 
       <div class="form-group">
         <label for="escola">Unidade Escolar</label>
-        <input type="text" id="escola" value="EE Profª Maria Ester das Neves Dutra Damásio" oninput="atualizarTudo()">
+        <input type="text" id="escola" value="EE Profª Maria Ester das Neves Dutra Damásio" oninput="agendarAtualizacao()">
       </div>
 
       <div class="form-group">
         <label for="professor">Nome do(a) Professor(a)</label>
-        <input type="text" id="professor" placeholder="Ex: Maria Souza" oninput="atualizarTudo()">
+        <input type="text" id="professor" placeholder="Ex: Maria Souza" oninput="agendarAtualizacao()">
       </div>
 
       <div class="row-2">
         <div class="form-group">
           <label for="disciplina">Componente</label>
-          <input type="text" id="disciplina" placeholder="Ex: Matemática" oninput="atualizarTudo()">
+          <input type="text" id="disciplina" placeholder="Ex: Matemática" oninput="agendarAtualizacao()">
         </div>
         <div class="form-group">
           <label for="periodo">Período</label>
-          <input type="text" id="periodo" value="2026" oninput="atualizarTudo()">
+          <input type="text" id="periodo" value="2026" oninput="agendarAtualizacao()">
         </div>
       </div>
 
@@ -424,7 +424,7 @@
           <span class="badge-max" id="max-badge-diario">Máx: 40%</span>
         </div>
         <div class="indicator-input-row">
-          <input type="number" id="val-diario" min="0" max="40" step="0.5" value="32" oninput="atualizarTudo()">
+          <input type="number" id="val-diario" min="0" max="40" step="0.5" value="32" oninput="agendarAtualizacao()">
           <span>%</span>
           <span class="gap-info" id="gap-diario">Faltam 8,0%</span>
         </div>
@@ -436,7 +436,7 @@
           <span class="badge-max" id="max-badge-gestor">Máx: 30%</span>
         </div>
         <div class="indicator-input-row">
-          <input type="number" id="val-gestor" min="0" max="30" step="0.5" value="22" oninput="atualizarTudo()">
+          <input type="number" id="val-gestor" min="0" max="30" step="0.5" value="22" oninput="agendarAtualizacao()">
           <span>%</span>
           <span class="gap-info" id="gap-gestor">Faltam 8,0%</span>
         </div>
@@ -448,7 +448,7 @@
           <span class="badge-max" id="max-badge-estudantes">Máx: 10%</span>
         </div>
         <div class="indicator-input-row">
-          <input type="number" id="val-estudantes" min="0" max="10" step="0.5" value="8" oninput="atualizarTudo()">
+          <input type="number" id="val-estudantes" min="0" max="10" step="0.5" value="8" oninput="agendarAtualizacao()">
           <span>%</span>
           <span class="gap-info" id="gap-estudantes">Faltam 2,0%</span>
         </div>
@@ -460,7 +460,7 @@
           <span class="badge-max" id="max-badge-formacao">Máx: 10%</span>
         </div>
         <div class="indicator-input-row">
-          <input type="number" id="val-formacao" min="0" max="10" step="0.5" value="6" oninput="atualizarTudo()">
+          <input type="number" id="val-formacao" min="0" max="10" step="0.5" value="6" oninput="agendarAtualizacao()">
           <span>%</span>
           <span class="gap-info" id="gap-formacao">Faltam 4,0%</span>
         </div>
@@ -472,7 +472,7 @@
           <span class="badge-max" id="max-badge-metas">Máx: 10%</span>
         </div>
         <div class="indicator-input-row">
-          <input type="number" id="val-metas" min="0" max="10" step="0.5" value="5" oninput="atualizarTudo()">
+          <input type="number" id="val-metas" min="0" max="10" step="0.5" value="5" oninput="agendarAtualizacao()">
           <span>%</span>
           <span class="gap-info" id="gap-metas">Faltam 5,0%</span>
         </div>
@@ -487,7 +487,7 @@
       </div>
 
       <div class="btn-group">
-        <button class="btn-primary" onclick="atualizarTudo()">Atualizar Dicas</button>
+        <button class="btn-primary" onclick="atualizarTudo(true)">Atualizar Dicas</button>
         <button class="btn-secondary" onclick="zerarValores()">Zerar</button>
       </div>
     </div>
@@ -538,12 +538,12 @@
 
       <div class="section-block">
         <h4>Resumo da Margem de Melhora</h4>
-        <div class="editable-area" contenteditable="true" id="doc-resumo-margem">A gerar resumo...</div>
+        <div class="editable-area" contenteditable="true" id="doc-resumo-margem"></div>
       </div>
 
       <div class="section-block">
         <h4>Dicas Práticas por Item</h4>
-        <div id="doc-dicas-container">A gerar dicas...</div>
+        <div id="doc-dicas-container"></div>
       </div>
 
       <div class="signatures">
@@ -610,6 +610,11 @@
     }
   };
 
+  const ORDEM_ITENS = ['diario', 'gestor', 'estudantes', 'formacao', 'metas'];
+  const estadoCartoes = {};
+  let timerAtualizacao = null;
+  const DATA_HOJE = new Date().toLocaleDateString('pt-BR');
+
   function getLimites() {
     const temBonus = document.getElementById('bonusStatus').value === 'com';
     return {
@@ -623,7 +628,7 @@
 
   function formatarPct(num) {
     const seguro = Number.isFinite(num) ? num : 0;
-    return seguro.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+    return seguro.toFixed(1).replace('.', ',') + '%';
   }
 
   function lerLimitado(id, maxPermitido) {
@@ -640,6 +645,44 @@
     return val;
   }
 
+  function prepararEstruturaDocumento() {
+    const corpo = document.getElementById('corpo-tabela');
+    const dicasContainer = document.getElementById('doc-dicas-container');
+    corpo.innerHTML = '';
+    dicasContainer.innerHTML = '';
+
+    ORDEM_ITENS.forEach(chave => {
+      const info = dicasPorItem[chave];
+      const tr = document.createElement('tr');
+      tr.id = `tr-${chave}`;
+      tr.innerHTML = `
+        <td>${info.nome}</td>
+        <td class="num" id="td-obt-${chave}">0,0%</td>
+        <td class="num" id="td-max-${chave}">0,0%</td>
+        <td class="num" id="td-falta-${chave}">0,0%</td>
+      `;
+      corpo.appendChild(tr);
+
+      const card = document.createElement('div');
+      card.className = 'tip-card';
+      card.id = `tip-${chave}`;
+      card.innerHTML = `
+        <div class="tip-title">
+          <span>${info.nome}</span>
+          <span class="delta-pill" id="pill-${chave}"></span>
+        </div>
+        <div class="editable-area" contenteditable="true" id="area-${chave}"></div>
+      `;
+      dicasContainer.appendChild(card);
+      estadoCartoes[chave] = { modo: null, listaHtml: `<ul>${info.dicas.map(d => `<li>${d}</li>`).join('')}</ul>`, okHtml: `<p>${info.ok}</p>` };
+    });
+  }
+
+  function agendarAtualizacao() {
+    if (timerAtualizacao) clearTimeout(timerAtualizacao);
+    timerAtualizacao = setTimeout(() => atualizarTudo(false), 70);
+  }
+
   function calibrarLimites() {
     const limites = getLimites();
     const temBonus = document.getElementById('bonusStatus').value === 'com';
@@ -648,4 +691,140 @@
     document.getElementById('max-badge-gestor').textContent = `Máx: ${limites.gestor}%`;
     document.getElementById('max-badge-estudantes').textContent = `Máx: ${limites.estudantes}%`;
     document.getElementById('max-badge-formacao').textContent = `Máx: ${limites.formacao}%`;
-    document.get
+    document.getElementById('max-badge-metas').textContent = `Máx: ${limites.metas}%`;
+
+    document.getElementById('val-diario').max = limites.diario;
+    document.getElementById('val-gestor').max = limites.gestor;
+    document.getElementById('val-estudantes').max = limites.estudantes;
+    document.getElementById('val-formacao').max = limites.formacao;
+    document.getElementById('val-metas').max = limites.metas;
+
+    document.getElementById('card-metas').style.display = temBonus ? 'block' : 'none';
+
+    const maxTotal = limites.diario + limites.gestor + limites.estudantes + limites.formacao + limites.metas;
+    document.getElementById('total-max-texto').textContent = `Máximo possível: ${formatarPct(maxTotal)}`;
+
+    atualizarTudo(true);
+  }
+
+  function atualizarTudo(forcarDicas = false) {
+    if (timerAtualizacao) {
+      clearTimeout(timerAtualizacao);
+      timerAtualizacao = null;
+    }
+
+    const limites = getLimites();
+    const temBonus = document.getElementById('bonusStatus').value === 'com';
+
+    const valores = {
+      diario: lerLimitado('val-diario', limites.diario),
+      gestor: lerLimitado('val-gestor', limites.gestor),
+      estudantes: lerLimitado('val-estudantes', limites.estudantes),
+      formacao: lerLimitado('val-formacao', limites.formacao),
+      metas: temBonus ? lerLimitado('val-metas', limites.metas) : 0
+    };
+
+    const itensAtivos = temBonus
+      ? ['diario', 'gestor', 'estudantes', 'formacao', 'metas']
+      : ['diario', 'gestor', 'estudantes', 'formacao'];
+
+    const itens = itensAtivos.map(chave => ({
+      chave,
+      nome: dicasPorItem[chave].nome,
+      obtido: valores[chave],
+      max: limites[chave],
+      falta: Math.max(0, limites[chave] - valores[chave])
+    }));
+
+    itens.forEach(item => {
+      document.getElementById(`gap-${item.chave}`).textContent =
+        item.falta === 0 ? 'No máximo' : `Faltam ${formatarPct(item.falta)}`;
+    });
+
+    const totalObtido = itens.reduce((acc, i) => acc + i.obtido, 0);
+    const totalMax = itens.reduce((acc, i) => acc + i.max, 0);
+    const totalFalta = Math.max(0, totalMax - totalObtido);
+
+    document.getElementById('soma-percentual').textContent = formatarPct(totalObtido);
+
+    const profRaw = document.getElementById('professor').value;
+    document.getElementById('doc-escola').textContent = document.getElementById('escola').value || 'Não informada';
+    document.getElementById('doc-professor').textContent = profRaw || '___________________________________';
+    document.getElementById('doc-disciplina').textContent = document.getElementById('disciplina').value || '_________________';
+    document.getElementById('doc-bonus').textContent = temBonus
+      ? 'Com bônus (teto 100%)'
+      : 'Sem bônus (teto 100% — Trio Gestor até 40%)';
+    const periodo = document.getElementById('periodo').value || '2026';
+    document.getElementById('doc-periodo-data').textContent = `${periodo} • ${DATA_HOJE}`;
+    document.getElementById('sig-professor').textContent = profRaw || 'Professor(a)';
+
+    ORDEM_ITENS.forEach(chave => {
+      const tr = document.getElementById(`tr-${chave}`);
+      const card = document.getElementById(`tip-${chave}`);
+      const ativo = itensAtivos.includes(chave);
+      tr.style.display = ativo ? '' : 'none';
+      card.style.display = ativo ? '' : 'none';
+    });
+
+    itens.forEach(item => {
+      document.getElementById(`td-obt-${item.chave}`).textContent = formatarPct(item.obtido);
+      document.getElementById(`td-max-${item.chave}`).textContent = formatarPct(item.max);
+      document.getElementById(`td-falta-${item.chave}`).textContent =
+        item.falta === 0 ? '0,0% (no teto)' : '+' + formatarPct(item.falta);
+
+      const pillText = item.falta === 0
+        ? `${formatarPct(item.obtido)} / ${formatarPct(item.max)} • No limite`
+        : `${formatarPct(item.obtido)} / ${formatarPct(item.max)} • Margem de +${formatarPct(item.falta)}`;
+      document.getElementById(`pill-${item.chave}`).textContent = pillText;
+
+      const novoModo = item.falta === 0 ? 'ok' : 'dicas';
+      const st = estadoCartoes[item.chave];
+      if (forcarDicas || st.modo !== novoModo) {
+        st.modo = novoModo;
+        document.getElementById(`area-${item.chave}`).innerHTML =
+          novoModo === 'ok' ? st.okHtml : st.listaHtml;
+      }
+    });
+
+    document.getElementById('doc-total-obtido').textContent = formatarPct(totalObtido);
+    document.getElementById('doc-total-max').textContent = formatarPct(totalMax);
+    document.getElementById('doc-total-falta').textContent = formatarPct(totalFalta);
+
+    const comMargem = itens
+      .filter(i => i.falta > 0)
+      .sort((a, b) => b.falta - a.falta);
+
+    let resumo = '';
+    if (comMargem.length === 0) {
+      resumo = `A soma atingiu ${formatarPct(totalObtido)} de ${formatarPct(totalMax)} possíveis. Todos os itens estão no limite máximo previsto.`;
+    } else {
+      const listaMargens = comMargem
+        .map(i => `${i.nome} (+${formatarPct(i.falta)} para chegar a ${formatarPct(i.max)})`)
+        .join('; ');
+      resumo = `O total está em ${formatarPct(totalObtido)} de ${formatarPct(totalMax)} possíveis, com margem de ${formatarPct(totalFalta)} para avançar. Onde há maior espaço para ganhar porcentagem: ${listaMargens}.`;
+    }
+    document.getElementById('doc-resumo-margem').textContent = resumo;
+  }
+
+  function zerarValores() {
+    document.getElementById('val-diario').value = 0;
+    document.getElementById('val-gestor').value = 0;
+    document.getElementById('val-estudantes').value = 0;
+    document.getElementById('val-formacao').value = 0;
+    document.getElementById('val-metas').value = 0;
+    atualizarTudo(true);
+  }
+
+  function gerarPDF() {
+    atualizarTudo(false);
+    window.print();
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    prepararEstruturaDocumento();
+    calibrarLimites();
+  });
+</script>
+
+</body>
+</html>
