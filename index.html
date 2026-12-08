@@ -13,6 +13,15 @@
       --border: #cbd5e1;
       --text: #1e293b;
       --muted: #64748b;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --green-border: #22c55e;
+      --yellow: #a16207;
+      --yellow-bg: #fef9c3;
+      --yellow-border: #eab308;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --red-border: #ef4444;
     }
 
     * {
@@ -20,6 +29,8 @@
       margin: 0;
       padding: 0;
       font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
 
     body {
@@ -170,6 +181,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
     }
 
     .total-box .label {
@@ -182,6 +194,71 @@
       font-size: 1.45rem;
       font-weight: 800;
       color: var(--primary);
+    }
+
+    .farol-banner {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 700;
+    }
+
+    .farol-verde {
+      background-color: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .farol-amarelo {
+      background-color: var(--yellow-bg);
+      border-color: var(--yellow-border);
+      color: var(--yellow);
+    }
+
+    .farol-vermelho {
+      background-color: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+
+    .farol-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .farol-verde .farol-dot {
+      background-color: #16a34a;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25);
+    }
+
+    .farol-amarelo .farol-dot {
+      background-color: #eab308;
+      box-shadow: 0 0 0 4px rgba(234, 179, 8, 0.25);
+    }
+
+    .farol-vermelho .farol-dot {
+      background-color: #dc2626;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25);
+    }
+
+    .farol-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .farol-sub {
+      font-size: 0.78rem;
+      font-weight: 600;
+      opacity: 0.92;
     }
 
     .btn-group {
@@ -241,6 +318,18 @@
       font-size: 1.18rem;
       margin-top: 4px;
       color: #0f172a;
+    }
+
+    .doc-farol-box {
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 700;
     }
 
     .doc-meta-table, .summary-table {
@@ -378,7 +467,7 @@
   <header class="app-header">
     <div>
       <h1>Devolutiva e Dicas Práticas ao Docente — SEDUC-SP</h1>
-      <p>Preenchimento limitado ao máximo de cada item, cálculo de margem e dicas diretas para impressão em PDF</p>
+      <p>Preenchimento limitado ao máximo de cada item, farol de desempenho, cálculo de margem e dicas para impressão em PDF</p>
     </div>
     <button class="btn-print" onclick="gerarPDF()">Gerar / Imprimir PDF</button>
   </header>
@@ -437,31 +526,7 @@
 
       <div class="indicator-card">
         <div class="indicator-header">
-          <span class="title">2. Avaliação do Trio Gestor</span>
-          <span class="badge-max" id="max-badge-gestor">Máx: 30%</span>
-        </div>
-        <div class="indicator-input-row">
-          <input type="number" id="val-gestor" min="0" max="30" step="0.5" value="22" oninput="agendarAtualizacao()">
-          <span>%</span>
-          <span class="gap-info" id="gap-gestor">Faltam 8,0%</span>
-        </div>
-      </div>
-
-      <div class="indicator-card">
-        <div class="indicator-header">
-          <span class="title">3. Avaliação dos Estudantes</span>
-          <span class="badge-max" id="max-badge-estudantes">Máx: 10%</span>
-        </div>
-        <div class="indicator-input-row">
-          <input type="number" id="val-estudantes" min="0" max="10" step="0.5" value="8" oninput="agendarAtualizacao()">
-          <span>%</span>
-          <span class="gap-info" id="gap-estudantes">Faltam 2,0%</span>
-        </div>
-      </div>
-
-      <div class="indicator-card">
-        <div class="indicator-header">
-          <span class="title">4. Formação Continuada</span>
+          <span class="title">2. Formação Continuada</span>
           <span class="badge-max" id="max-badge-formacao">Máx: 10%</span>
         </div>
         <div class="indicator-input-row">
@@ -473,7 +538,7 @@
 
       <div class="indicator-card" id="card-metas">
         <div class="indicator-header">
-          <span class="title">5. Atingimento de Metas</span>
+          <span class="title">3. Atingimento de Metas</span>
           <span class="badge-max" id="max-badge-metas">Máx: 10%</span>
         </div>
         <div class="indicator-input-row">
@@ -483,12 +548,47 @@
         </div>
       </div>
 
+      <div class="indicator-card">
+        <div class="indicator-header">
+          <span class="title" id="titulo-estudantes">4. Avaliação dos Estudantes</span>
+          <span class="badge-max" id="max-badge-estudantes">Máx: 10%</span>
+        </div>
+        <div class="indicator-input-row">
+          <input type="number" id="val-estudantes" min="0" max="10" step="0.5" value="8" oninput="agendarAtualizacao()">
+          <span>%</span>
+          <span class="gap-info" id="gap-estudantes">Faltam 2,0%</span>
+        </div>
+      </div>
+
+      <div class="indicator-card">
+        <div class="indicator-header">
+          <span class="title" id="titulo-gestor">5. Avaliação do Trio Gestor</span>
+          <span class="badge-max" id="max-badge-gestor">Máx: 30%</span>
+        </div>
+        <div class="indicator-input-row">
+          <input type="number" id="val-gestor" min="0" max="30" step="0.5" value="22" oninput="agendarAtualizacao()">
+          <span>%</span>
+          <span class="gap-info" id="gap-gestor">Faltam 8,0%</span>
+        </div>
+      </div>
+
       <div class="total-box">
         <div>
           <div class="label">Soma das Porcentagens</div>
           <div class="label" id="total-max-texto" style="font-weight: 400;">Máximo possível: 100,0%</div>
         </div>
         <div class="value" id="soma-percentual">73,0%</div>
+      </div>
+
+      <div class="farol-banner farol-amarelo" id="painel-farol">
+        <div class="farol-left">
+          <span class="farol-dot"></span>
+          <div>
+            <div id="painel-farol-titulo">FAROL AMARELO</div>
+            <div class="farol-sub" id="painel-farol-faixa">50% a menos de 80%</div>
+          </div>
+        </div>
+        <div id="painel-farol-pct">73,0%</div>
       </div>
 
       <div class="btn-group">
@@ -505,6 +605,14 @@
       <div class="doc-header">
         <div class="gov">Governo do Estado de São Paulo • Secretaria da Educação (SEDUC-SP)</div>
         <h3>DEVOLUTIVA E DICAS PRÁTICAS AO DOCENTE</h3>
+      </div>
+
+      <div class="doc-farol-box farol-amarelo" id="doc-farol-box">
+        <div class="farol-left">
+          <span class="farol-dot"></span>
+          <span id="doc-farol-titulo">FAROL AMARELO</span>
+        </div>
+        <span class="farol-sub" id="doc-farol-detalhe">50% até menos de 80% • Total: 73,0%</span>
       </div>
 
       <table class="doc-meta-table">
@@ -579,24 +687,6 @@
       ],
       ok: "Aqui está no teto. Seguir o prazo de 5 dias corridos e conferir o relatório semanal (aula dupla e frequência) ajuda a manter tudo em dia."
     },
-    gestor: {
-      nome: "Avaliação do Trio Gestor",
-      dicas: [
-        "Combine com a gestão pontos curtos e objetivos para observar na aula, sem tentar mudar tudo de uma vez.",
-        "Abra a aula deixando claro o que a turma vai fazer e feche nos últimos 5 minutos checando o que ficou.",
-        "Use a conversa pós-aula como troca prática: leve o que travou na turma e teste um ajuste na semana seguinte."
-      ],
-      ok: "Aqui está no teto. Vale manter o alinhamento de combinados e testar ajustes pontuais quando alguma turma pedir."
-    },
-    estudantes: {
-      nome: "Avaliação dos Estudantes",
-      dicas: [
-        "Faça uma checagem rápida com a turma no meio da aula ('quem travou até aqui?') antes de passar adiante.",
-        "Dê exemplos simples e próximos do dia a dia antes de exigir o exercício completo.",
-        "Pergunte de vez em quando o que ajudou mais a entender o assunto e repita o que funcionou."
-      ],
-      ok: "Aqui está no teto. Continuar ouvindo as dúvidas da turma no dia a dia ajuda a manter esse retorno alto."
-    },
     formacao: {
       nome: "Formação Continuada",
       dicas: [
@@ -615,6 +705,24 @@
         "Acompanhe toda semana quem não entrou na plataforma e faça um lembrete direto na turma."
       ],
       ok: "Aqui está no teto. Manter o olho nos dados das provas e na adesão às plataformas sustenta o resultado."
+    },
+    estudantes: {
+      nome: "Avaliação dos Estudantes",
+      dicas: [
+        "Faça uma checagem rápida com a turma no meio da aula ('quem travou até aqui?') antes de passar adiante.",
+        "Dê exemplos simples e próximos do dia a dia antes de exigir o exercício completo.",
+        "Pergunte de vez em quando o que ajudou mais a entender o assunto e repita o que funcionou."
+      ],
+      ok: "Aqui está no teto. Continuar ouvindo as dúvidas da turma no dia a dia ajuda a manter esse retorno alto."
+    },
+    gestor: {
+      nome: "Avaliação do Trio Gestor",
+      dicas: [
+        "Combine com a gestão pontos curtos e objetivos para observar na aula, sem tentar mudar tudo de uma vez.",
+        "Abra a aula deixando claro o que a turma vai fazer e feche nos últimos 5 minutos checando o que ficou.",
+        "Use a conversa pós-aula como troca prática: leve o que travou na turma e teste um ajuste na semana seguinte."
+      ],
+      ok: "Aqui está no teto. Vale manter o alinhamento de combinados e testar ajustes pontuais quando alguma turma pedir."
     }
   };
 
@@ -625,10 +733,32 @@
     const temBonus = document.getElementById('bonusStatus').value === 'com';
     return {
       diario: 40,
-      gestor: temBonus ? 30 : 40,
-      estudantes: 10,
       formacao: 10,
-      metas: temBonus ? 10 : 0
+      metas: temBonus ? 10 : 0,
+      estudantes: 10,
+      gestor: temBonus ? 30 : 40
+    };
+  }
+
+  function obterFarol(pct) {
+    if (pct >= 80) {
+      return {
+        classe: 'farol-verde',
+        nome: 'FAROL VERDE',
+        faixa: 'Igual ou superior a 80% (80 pontos ou mais)'
+      };
+    }
+    if (pct >= 50) {
+      return {
+        classe: 'farol-amarelo',
+        nome: 'FAROL AMARELO',
+        faixa: 'A partir de 50% até menos de 80% (50 a 79,99 pontos)'
+      };
+    }
+    return {
+      classe: 'farol-vermelho',
+      nome: 'FAROL VERMELHO',
+      faixa: 'Abaixo de 50% (até 49,99 pontos)'
     };
   }
 
@@ -661,20 +791,27 @@
     const temBonus = document.getElementById('bonusStatus').value === 'com';
 
     document.getElementById('max-badge-diario').textContent = `Máx: ${limites.diario}%`;
-    document.getElementById('max-badge-gestor').textContent = `Máx: ${limites.gestor}%`;
-    document.getElementById('max-badge-estudantes').textContent = `Máx: ${limites.estudantes}%`;
     document.getElementById('max-badge-formacao').textContent = `Máx: ${limites.formacao}%`;
     document.getElementById('max-badge-metas').textContent = `Máx: ${limites.metas}%`;
+    document.getElementById('max-badge-estudantes').textContent = `Máx: ${limites.estudantes}%`;
+    document.getElementById('max-badge-gestor').textContent = `Máx: ${limites.gestor}%`;
+
+    document.getElementById('titulo-estudantes').textContent = temBonus
+      ? '4. Avaliação dos Estudantes'
+      : '3. Avaliação dos Estudantes';
+    document.getElementById('titulo-gestor').textContent = temBonus
+      ? '5. Avaliação do Trio Gestor'
+      : '4. Avaliação do Trio Gestor';
 
     document.getElementById('val-diario').max = limites.diario;
-    document.getElementById('val-gestor').max = limites.gestor;
-    document.getElementById('val-estudantes').max = limites.estudantes;
     document.getElementById('val-formacao').max = limites.formacao;
     document.getElementById('val-metas').max = limites.metas;
+    document.getElementById('val-estudantes').max = limites.estudantes;
+    document.getElementById('val-gestor').max = limites.gestor;
 
     document.getElementById('card-metas').style.display = temBonus ? 'block' : 'none';
 
-    const maxTotal = limites.diario + limites.gestor + limites.estudantes + limites.formacao + limites.metas;
+    const maxTotal = limites.diario + limites.formacao + limites.metas + limites.estudantes + limites.gestor;
     document.getElementById('total-max-texto').textContent = `Máximo possível: ${formatarPct(maxTotal)}`;
 
     atualizarTudo();
@@ -691,15 +828,15 @@
 
     const valores = {
       diario: lerLimitado('val-diario', limites.diario),
-      gestor: lerLimitado('val-gestor', limites.gestor),
-      estudantes: lerLimitado('val-estudantes', limites.estudantes),
       formacao: lerLimitado('val-formacao', limites.formacao),
-      metas: temBonus ? lerLimitado('val-metas', limites.metas) : 0
+      metas: temBonus ? lerLimitado('val-metas', limites.metas) : 0,
+      estudantes: lerLimitado('val-estudantes', limites.estudantes),
+      gestor: lerLimitado('val-gestor', limites.gestor)
     };
 
     const itensAtivos = temBonus
-      ? ['diario', 'gestor', 'estudantes', 'formacao', 'metas']
-      : ['diario', 'gestor', 'estudantes', 'formacao'];
+      ? ['diario', 'formacao', 'metas', 'estudantes', 'gestor']
+      : ['diario', 'formacao', 'estudantes', 'gestor'];
 
     const itens = itensAtivos.map(chave => ({
       chave,
@@ -717,8 +854,20 @@
     const totalObtido = itens.reduce((acc, i) => acc + i.obtido, 0);
     const totalMax = itens.reduce((acc, i) => acc + i.max, 0);
     const totalFalta = Math.max(0, totalMax - totalObtido);
+    const farol = obterFarol(totalObtido);
 
     document.getElementById('soma-percentual').textContent = formatarPct(totalObtido);
+
+    const painelFarol = document.getElementById('painel-farol');
+    painelFarol.className = `farol-banner ${farol.classe}`;
+    document.getElementById('painel-farol-titulo').textContent = farol.nome;
+    document.getElementById('painel-farol-faixa').textContent = farol.faixa;
+    document.getElementById('painel-farol-pct').textContent = formatarPct(totalObtido);
+
+    const docFarol = document.getElementById('doc-farol-box');
+    docFarol.className = `doc-farol-box ${farol.classe}`;
+    document.getElementById('doc-farol-titulo').textContent = farol.nome;
+    document.getElementById('doc-farol-detalhe').textContent = `${farol.faixa} • Obtido: ${formatarPct(totalObtido)}`;
 
     const diretorRaw = document.getElementById('diretor').value.trim();
     const profRaw = document.getElementById('professor').value.trim();
@@ -753,14 +902,14 @@
       .filter(i => i.falta > 0)
       .sort((a, b) => b.falta - a.falta);
 
-    let resumo = '';
+    let resumo = `Classificação: ${farol.nome} (${farol.faixa}). `;
     if (comMargem.length === 0) {
-      resumo = `A soma atingiu ${formatarPct(totalObtido)} de ${formatarPct(totalMax)} possíveis. Todos os itens estão no limite máximo previsto.`;
+      resumo += `A soma atingiu ${formatarPct(totalObtido)} de ${formatarPct(totalMax)} possíveis. Todos os itens estão no limite máximo previsto.`;
     } else {
       const listaMargens = comMargem
         .map(i => `${i.nome} (+${formatarPct(i.falta)} para chegar a ${formatarPct(i.max)})`)
         .join('; ');
-      resumo = `O total está em ${formatarPct(totalObtido)} de ${formatarPct(totalMax)} possíveis, com margem de ${formatarPct(totalFalta)} para avançar. Onde há maior espaço para ganhar porcentagem: ${listaMargens}.`;
+      resumo += `O total está em ${formatarPct(totalObtido)} de ${formatarPct(totalMax)} possíveis, com margem de ${formatarPct(totalFalta)} para avançar. Onde há maior espaço para ganhar porcentagem: ${listaMargens}.`;
     }
     document.getElementById('doc-resumo-margem').textContent = resumo;
 
@@ -788,10 +937,10 @@
 
   function zerarValores() {
     document.getElementById('val-diario').value = 0;
-    document.getElementById('val-gestor').value = 0;
-    document.getElementById('val-estudantes').value = 0;
     document.getElementById('val-formacao').value = 0;
     document.getElementById('val-metas').value = 0;
+    document.getElementById('val-estudantes').value = 0;
+    document.getElementById('val-gestor').value = 0;
     atualizarTudo();
   }
 
